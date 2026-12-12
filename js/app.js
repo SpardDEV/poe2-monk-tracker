@@ -6,11 +6,11 @@ let state = loadState();
 let editingSlotId = null;
 let toastTimer = null;
 
-// Audio speech state
-const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
-let speechQueue = [];
-let speechIndex = 0;
-let isSpeaking = false;
+// Audio MP3 player state (Azure Neural pt-BR)
+const audioPlayer = typeof Audio !== 'undefined' ? new Audio() : null;
+let audioQueue = [];
+let audioIndex = 0;
+let isPlaying = false;
 let isPaused = false;
 let activeChapterId = null;
 
@@ -389,7 +389,7 @@ function renderGuideChapters() {
   if (!container) return;
 
   container.innerHTML = GUIDE_CHAPTERS.map((chap) => {
-    const speakingClass = activeChapterId === chap.id && isSpeaking ? 'is-speaking' : '';
+    const speakingClass = activeChapterId === chap.id && isPlaying ? 'is-speaking' : '';
     const paragraphsHtml = chap.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
     const bulletsHtml = chap.bullets.length
       ? `<ul>${chap.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
@@ -399,11 +399,7 @@ function renderGuideChapters() {
       <article class="chapter-card ${speakingClass}" data-chapter-id="${escapeHtml(chap.id)}">
         <div class="chapter-head">
           <h3>${escapeHtml(chap.title)}</h3>
-          ${
-            speechSupported
-              ? `<button type="button" class="btn btn-secondary btn-sm" data-speak-chapter="${escapeHtml(chap.id)}">Ouvir capítulo</button>`
-              : ''
-          }
+          <button type="button" class="btn btn-secondary btn-sm" data-speak-chapter="${escapeHtml(chap.id)}">Ouvir capítulo</button>
         </div>
         <div class="chapter-body">
           ${paragraphsHtml}
@@ -546,105 +542,102 @@ function openGearModal(slotId) {
   }
 }
 
-function pickPtBrVoice() {
-  if (!speechSupported) return null;
-  const voices = window.speechSynthesis.getVoices();
-  return (
-    voices.find((v) => /pt[-_]br/i.test(v.lang)) ||
-    voices.find((v) => /^pt/i.test(v.lang)) ||
-    null
-  );
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+  const total = Math.floor(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function updateAudioProgressUi() {
+  const seekEl = document.getElementById('audio-seek');
+  const timeEl = document.getElementById('audio-time');
+  if (!audioPlayer) return;
+
+  const duration = Number.isFinite(audioPlayer.duration) ? audioPlayer.duration : 0;
+  const current = Number.isFinite(audioPlayer.currentTime) ? audioPlayer.currentTime : 0;
+
+  if (seekEl) {
+    seekEl.disabled = !isPlaying || duration <= 0;
+    seekEl.value = duration > 0 ? String(Math.round((current / duration) * 100)) : '0';
+  }
+  if (timeEl) {
+    timeEl.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+  }
 }
 
 function updateAudioUi() {
-  const playAllBtn = document.getElementById('audio-play-all');
   const pauseBtn = document.getElementById('audio-pause');
   const stopBtn = document.getElementById('audio-stop');
   const statusEl = document.getElementById('audio-status');
 
-  if (!speechSupported) {
-    if (playAllBtn) playAllBtn.disabled = true;
-    if (pauseBtn) pauseBtn.disabled = true;
-    if (stopBtn) stopBtn.disabled = true;
-    if (statusEl) {
-      statusEl.textContent = 'Seu navegador não suporta leitura em áudio nativa (Speech Synthesis).';
-    }
-    return;
-  }
-
   if (pauseBtn) {
-    pauseBtn.disabled = !isSpeaking;
+    pauseBtn.disabled = !isPlaying;
     pauseBtn.textContent = isPaused ? 'Continuar' : 'Pausar';
   }
   if (stopBtn) {
-    stopBtn.disabled = !isSpeaking;
+    stopBtn.disabled = !isPlaying;
   }
 
   if (statusEl) {
-    if (!isSpeaking) {
+    if (!isPlaying) {
       statusEl.textContent = 'Clique em Ouvir Guia Completo ou escolha um capítulo abaixo.';
     } else if (isPaused) {
-      statusEl.textContent = 'Áudio pausado.';
+      const chap = GUIDE_CHAPTERS.find((c) => c.id === activeChapterId);
+      statusEl.textContent = chap ? `Pausado: ${chap.title}` : 'Áudio pausado.';
     } else {
       const chap = GUIDE_CHAPTERS.find((c) => c.id === activeChapterId);
-      statusEl.textContent = chap ? `Lendo agora: ${chap.title}` : 'Reproduzindo guia...';
+      statusEl.textContent = chap ? `Tocando agora: ${chap.title}` : 'Reproduzindo guia...';
     }
   }
+  updateAudioProgressUi();
   renderGuideChapters();
 }
 
-function stopSpeech() {
-  if (!speechSupported) return;
-  window.speechSynthesis.cancel();
-  speechQueue = [];
-  speechIndex = 0;
-  isSpeaking = false;
+function stopAudio() {
+  if (audioPlayer) {
+    audioPlayer.pause();
+    audioPlayer.currentTime = 0;
+    audioPlayer.removeAttribute('src');
+  }
+  audioQueue = [];
+  audioIndex = 0;
+  isPlaying = false;
   isPaused = false;
   activeChapterId = null;
   updateAudioUi();
 }
 
-function speakNextInQueue() {
-  if (!speechSupported) return;
-  if (speechIndex >= speechQueue.length) {
-    stopSpeech();
+async function playNextInQueue() {
+  if (!audioPlayer) return;
+  if (audioIndex >= audioQueue.length) {
+    stopAudio();
     return;
   }
 
-  const item = speechQueue[speechIndex];
-  activeChapterId = item.chapterId;
-  const utter = new SpeechSynthesisUtterance(item.text);
-  utter.lang = 'pt-BR';
-  const voice = pickPtBrVoice();
-  if (voice) utter.voice = voice;
-
+  const chap = audioQueue[audioIndex];
+  activeChapterId = chap.id;
+  audioPlayer.src = `./audio/${chap.id}.mp3`;
   const rateSelect = document.getElementById('audio-rate');
-  utter.rate = rateSelect ? Number(rateSelect.value) || 1 : 1;
-
-  utter.onend = () => {
-    if (!isSpeaking) return;
-    speechIndex += 1;
-    speakNextInQueue();
-  };
-  utter.onerror = () => {
-    stopSpeech();
-  };
+  audioPlayer.playbackRate = rateSelect ? Number(rateSelect.value) || 1 : 1;
 
   updateAudioUi();
-  window.speechSynthesis.speak(utter);
+  try {
+    await audioPlayer.play();
+  } catch {
+    showToast('Não foi possível iniciar o áudio deste capítulo.');
+    stopAudio();
+  }
 }
 
-function startSpeechForChapters(chapters) {
-  if (!speechSupported) return;
-  window.speechSynthesis.cancel();
-  speechQueue = chapters.map((chap) => ({
-    chapterId: chap.id,
-    text: [chap.title, ...chap.paragraphs, ...chap.bullets].join('. ')
-  }));
-  speechIndex = 0;
-  isSpeaking = true;
+function startAudioForChapters(chapters) {
+  if (!audioPlayer || !chapters.length) return;
+  audioQueue = [...chapters];
+  audioIndex = 0;
+  isPlaying = true;
   isPaused = false;
-  speakNextInQueue();
+  playNextInQueue();
 }
 
 function bindEvents() {
@@ -879,34 +872,62 @@ function bindEvents() {
     showToast('Tudo resetado.');
   });
 
-  // Audio controls
+  // Audio controls (Azure Neural MP3)
   document.getElementById('audio-play-all')?.addEventListener('click', () => {
-    startSpeechForChapters(GUIDE_CHAPTERS);
+    startAudioForChapters(GUIDE_CHAPTERS);
   });
 
-  document.getElementById('audio-pause')?.addEventListener('click', () => {
-    if (!speechSupported || !isSpeaking) return;
+  document.getElementById('audio-pause')?.addEventListener('click', async () => {
+    if (!audioPlayer || !isPlaying) return;
     if (isPaused) {
-      window.speechSynthesis.resume();
       isPaused = false;
+      try {
+        await audioPlayer.play();
+      } catch {
+        stopAudio();
+      }
     } else {
-      window.speechSynthesis.pause();
+      audioPlayer.pause();
       isPaused = true;
     }
     updateAudioUi();
   });
 
-  document.getElementById('audio-stop')?.addEventListener('click', stopSpeech);
+  document.getElementById('audio-stop')?.addEventListener('click', stopAudio);
+
+  document.getElementById('audio-rate')?.addEventListener('change', (e) => {
+    if (audioPlayer) {
+      audioPlayer.playbackRate = Number(e.target.value) || 1;
+    }
+  });
+
+  document.getElementById('audio-seek')?.addEventListener('input', (e) => {
+    if (!audioPlayer || !Number.isFinite(audioPlayer.duration) || audioPlayer.duration <= 0) return;
+    const pct = Number(e.target.value) / 100;
+    audioPlayer.currentTime = pct * audioPlayer.duration;
+    updateAudioProgressUi();
+  });
 
   document.getElementById('guide-chapters')?.addEventListener('click', (e) => {
     const chapId = e.target.dataset?.speakChapter;
     if (!chapId) return;
     const chap = GUIDE_CHAPTERS.find((c) => c.id === chapId);
-    if (chap) startSpeechForChapters([chap]);
+    if (chap) startAudioForChapters([chap]);
   });
 
-  if (speechSupported && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-    window.speechSynthesis.onvoiceschanged = () => {};
+  if (audioPlayer) {
+    audioPlayer.addEventListener('timeupdate', updateAudioProgressUi);
+    audioPlayer.addEventListener('loadedmetadata', updateAudioProgressUi);
+    audioPlayer.addEventListener('ended', () => {
+      if (!isPlaying) return;
+      audioIndex += 1;
+      playNextInQueue();
+    });
+    audioPlayer.addEventListener('error', () => {
+      if (!isPlaying) return;
+      showToast('Erro ao carregar o áudio deste capítulo.');
+      stopAudio();
+    });
   }
 }
 

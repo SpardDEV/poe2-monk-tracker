@@ -246,24 +246,33 @@
     <!-- TAB 4: GUIDE & AUDIO -->
     <section id="tab-guide" class="tab-panel" role="tabpanel" hidden>
       <section class="card audio-bar">
-        <div class="audio-info">
-          <h2>Guia Completo + Áudio</h2>
-          <p id="audio-status" class="muted">Clique em Ouvir Guia Completo ou escolha um capítulo abaixo.</p>
+        <div class="audio-bar-main">
+          <div class="audio-info">
+            <div class="audio-title-row">
+              <h2>Guia Completo + Áudio</h2>
+              <span class="badge badge-azure">Voz Neural · Azure pt-BR</span>
+            </div>
+            <p id="audio-status" class="muted">Clique em Ouvir Guia Completo ou escolha um capítulo abaixo.</p>
+          </div>
+          <div class="audio-controls">
+            <button id="audio-play-all" type="button" class="btn btn-primary">Ouvir Guia Completo</button>
+            <button id="audio-pause" type="button" class="btn btn-secondary" disabled>Pausar</button>
+            <button id="audio-stop" type="button" class="btn btn-ghost" disabled>Parar</button>
+            <label class="field speed-field">
+              <span>Velocidade</span>
+              <select id="audio-rate">
+                <option value="0.9">0.9x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.15">1.15x</option>
+                <option value="1.3">1.3x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </label>
+          </div>
         </div>
-        <div class="audio-controls">
-          <button id="audio-play-all" type="button" class="btn btn-primary">Ouvir Guia Completo</button>
-          <button id="audio-pause" type="button" class="btn btn-secondary" disabled>Pausar</button>
-          <button id="audio-stop" type="button" class="btn btn-ghost" disabled>Parar</button>
-          <label class="field speed-field">
-            <span>Velocidade</span>
-            <select id="audio-rate">
-              <option value="0.9">0.9x</option>
-              <option value="1" selected>1.0x</option>
-              <option value="1.15">1.15x</option>
-              <option value="1.3">1.3x</option>
-              <option value="1.5">1.5x</option>
-            </select>
-          </label>
+        <div class="audio-progress-row">
+          <input id="audio-seek" class="audio-seek" type="range" min="0" max="100" value="0" disabled aria-label="Progresso do áudio" />
+          <span id="audio-time" class="audio-time">00:00 / 00:00</span>
         </div>
       </section>
 

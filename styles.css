@@ -922,12 +922,56 @@ kbd {
 /* Guide & Audio */
 .audio-bar {
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+  border-color: var(--border-strong);
+}
+
+.audio-bar-main {
+  display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
-  border-color: var(--border-strong);
+}
+
+.audio-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-azure {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--frost-bright);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.audio-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.audio-seek {
+  flex: 1;
+  accent-color: var(--frost);
+  cursor: pointer;
+}
+
+.audio-seek:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.audio-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-width: 96px;
+  text-align: right;
 }
 
 .audio-controls {
