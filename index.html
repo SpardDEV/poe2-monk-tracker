@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 1.0 · Monk de Gelo (Invoker) — Tracker & Guia</title>
+  <meta name="description" content="Acompanhamento por nível, equipamentos (Ctrl+C do jogo), exportação para IA e guia em áudio para Monk de Gelo Invoker no Path of Exile 2 1.0." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 2L22.5 13.5L34 18L22.5 22.5L18 34L13.5 22.5L2 18L13.5 13.5L18 2Z" stroke="currentColor" stroke-width="1.6" fill="rgba(56, 189, 248, 0.14)"/>
+            <circle cx="18" cy="18" r="4.5" stroke="#d8b36a" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Path of Exile 2 · Patch 1.0</p>
+          <h1>Monk de Gelo <span class="accent-gold">Invoker</span></h1>
+        </div>
+      </div>
+
+      <div class="quick-status">
+        <label class="quick-field">
+          <span>Nível</span>
+          <input id="quick-level" type="number" min="1" max="100" value="1" aria-label="Nível atual do personagem" />
+        </label>
+        <label class="quick-field">
+          <span>Progresso</span>
+          <select id="quick-act" aria-label="Ato ou fase atual">
+            <option value="Ato 1">Ato 1</option>
+            <option value="Ato 2">Ato 2</option>
+            <option value="Ato 3">Ato 3</option>
+            <option value="Ato 4">Ato 4</option>
+            <option value="Ato 5">Ato 5</option>
+            <option value="Ato 6">Ato 6</option>
+            <option value="Mapas / Endgame">Mapas / Endgame</option>
+          </select>
+        </label>
+        <div class="progress-pill" title="Progresso geral da trilha">
+          <div class="progress-pill-meta">
+            <span>Trilha</span>
+            <strong id="global-progress-text">0%</strong>
+          </div>
+          <div class="progress-bar"><div id="global-progress-fill" class="progress-fill"></div></div>
+        </div>
+        <button id="quick-copy-btn" type="button" class="btn btn-primary btn-sm">Copiar p/ IA</button>
+      </div>
+    </div>
+
+    <nav class="container tabs-nav" role="tablist" aria-label="Seções do Tracker">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="tracker">Trilha &amp; Skills</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="gear">Meus Equipamentos</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="export">Enviar p/ IA</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="guide">Guia &amp; Áudio</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: TRACKER -->
+    <section id="tab-tracker" class="tab-panel is-active" role="tabpanel">
+      <div class="panel-banner">
+        <div>
+          <h2>Trilha de Evolução por Nível</h2>
+          <p class="muted">Marque skills, suportes, gemas de Espírito e nós do Invoker conforme libera no jogo. Tudo fica salvo automaticamente neste navegador.</p>
+        </div>
+        <div id="next-milestone-box" class="milestone-callout"></div>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filtrar itens da trilha">
+        <button type="button" class="chip is-active" data-filter="all">Tudo</button>
+        <button type="button" class="chip" data-filter="pending">Pendentes</button>
+        <button type="button" class="chip" data-filter="skill">Skills &amp; Suportes</button>
+        <button type="button" class="chip" data-filter="spirit">Espírito</button>
+        <button type="button" class="chip" data-filter="ascendancy">Ascendência</button>
+        <button type="button" class="chip" data-filter="gear">Equipamento &amp; Dicas</button>
+      </div>
+
+      <div id="phases-list" class="phases-list"></div>
+    </section>
+
+    <!-- TAB 2: GEAR & STATS -->
+    <section id="tab-gear" class="tab-panel" role="tabpanel" hidden>
+      <section class="card profile-card">
+        <div class="card-head">
+          <div>
+            <h2>Conta PS5 &amp; Sincronização (<span class="accent-gold">poe.ninja</span> / Perfil)</h2>
+            <p class="muted">Se você joga no PS5, conecte sua PSN no site oficial do PoE, deixe o perfil público e salve aqui seu ID e link do <strong>poe.ninja</strong> para a IA acompanhar sua build.</p>
+          </div>
+        </div>
+        <div class="profile-grid">
+          <label class="field">
+            <span>ID da Conta / PSN (#tag)</span>
+            <input id="profile-account" type="text" data-profile="accountName" placeholder="Ex: SeuNomePSN#1234" />
+          </label>
+          <label class="field">
+            <span>Nome do Personagem</span>
+            <input id="profile-char" type="text" data-profile="charName" placeholder="Ex: MonkGelo" />
+          </label>
+          <label class="field">
+            <span>Link do poe.ninja / Código PoB</span>
+            <input id="profile-ninja" type="text" data-profile="poeNinjaUrl" placeholder="https://poe.ninja/poe2/..." />
+          </label>
+        </div>
+        <details class="ps5-details">
+          <summary>Como puxar automático do PS5 pelo poe.ninja (3 passos)</summary>
+          <ol>
+            <li>Entre em <strong>pathofexile.com</strong> e faça login clicando no ícone da <strong>PlayStation</strong> (vincula sua conta do PS5).</li>
+            <li>Em <strong>Account Settings → Privacy Settings</strong>, deixe o perfil e os personagens <strong>públicos</strong> (desmarque "Hide Characters").</li>
+            <li>Acesse o <strong>poe.ninja</strong>, faça login com a conta PlayStation e cole o link do seu personagem aqui em cima.</li>
+          </ol>
+        </details>
+      </section>
+
+      <div class="two-col-top">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Status do Personagem</h2>
+              <p class="muted">Preencha seus números da janela de personagem (C) para a IA avaliar defesa, atributos e resistências.</p>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <label class="field">
+              <span>Vida (Life)</span>
+              <input type="number" data-stat="life" placeholder="Ex: 1450" min="0" />
+            </label>
+            <label class="field">
+              <span>Escudo de Energia (ES)</span>
+              <input type="number" data-stat="es" placeholder="Ex: 680" min="0" />
+            </label>
+            <label class="field">
+              <span>Evasão (Evasion)</span>
+              <input type="number" data-stat="evasion" placeholder="Ex: 2400" min="0" />
+            </label>
+            <label class="field">
+              <span>Espírito Total</span>
+              <input type="number" data-stat="spirit" placeholder="Ex: 110" min="0" />
+            </label>
+            <label class="field">
+              <span>Destreza (Dex)</span>
+              <input type="number" data-stat="dex" placeholder="Ex: 64" min="0" />
+            </label>
+            <label class="field">
+              <span>Inteligência (Int)</span>
+              <input type="number" data-stat="int" placeholder="Ex: 62" min="0" />
+            </label>
+          </div>
+
+          <h3 class="subhead">Resistências (%) <span class="muted small">(Meta: 75% nas elementais)</span></h3>
+          <div class="res-grid">
+            <label class="field res-fire">
+              <span>Fogo</span>
+              <input type="number" data-stat="resFire" placeholder="75" />
+            </label>
+            <label class="field res-cold">
+              <span>Gelo</span>
+              <input type="number" data-stat="resCold" placeholder="75" />
+            </label>
+            <label class="field res-light">
+              <span>Raio</span>
+              <input type="number" data-stat="resLightning" placeholder="75" />
+            </label>
+            <label class="field res-chaos">
+              <span>Caos</span>
+              <input type="number" data-stat="resChaos" placeholder="0" />
+            </label>
+          </div>
+          <div id="res-badges" class="res-badges"></div>
+          <div id="invoker-spirit-card" class="spirit-callout"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Colar Texto de Item (Foto/OCR do PS5 ou <kbd>Ctrl+C</kbd>)</h2>
+              <p class="muted">No PS5, tire foto do item na TV com o celular (Google Lens / Texto ao Vivo), copie o texto e cole abaixo — ou use <strong>Editar manual</strong> nos slots.</p>
+            </div>
+          </div>
+          <textarea id="paste-item-input" rows="7" placeholder="Cole aqui o texto copiado do Path of Exile 2...&#10;&#10;Exemplo:&#10;Item Class: Quarterstaves&#10;Rarity: Rare&#10;Tempest Spire&#10;Crackling Quarterstaff"></textarea>
+          <div class="paste-controls">
+            <label class="field inline-field">
+              <span>Slot de destino</span>
+              <select id="paste-slot-select"></select>
+            </label>
+            <button id="paste-save-btn" type="button" class="btn btn-primary">Salvar no Slot</button>
+            <button id="paste-clear-btn" type="button" class="btn btn-ghost">Limpar caixa</button>
+          </div>
+          <div id="paste-preview" class="paste-preview" hidden></div>
+        </section>
+      </div>
+
+      <section class="card notes-card">
+        <div class="card-head">
+          <div>
+            <h2>Sua dúvida ou situação atual (vai no relatório da IA)</h2>
+            <p class="muted">Ex.: "Estou morrendo muito no Ato 3", "Dropou esse cajado e não sei se troco", "Quais suportes usar agora?"</p>
+          </div>
+        </div>
+        <textarea id="user-notes" rows="3" placeholder="Escreva aqui o que você quer perguntar ou contar sobre sua run..."></textarea>
+      </section>
+
+      <div class="section-title-row">
+        <h2>Slots de Equipamento</h2>
+        <p class="muted">Clique em <strong>Editar manual</strong> para preencher sem Ctrl+C ou ajustar mods.</p>
+      </div>
+      <div id="gear-grid" class="gear-grid"></div>
+    </section>
+
+    <!-- TAB 3: EXPORT FOR AI -->
+    <section id="tab-export" class="tab-panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="export-header">
+          <div>
+            <h2>Relatório Pronto para o Antigravity</h2>
+            <p class="muted">Copie este bloco e cole direto na nossa conversa. Ele já envia seu nível, ato, resistências, cálculo do Invoker, skills marcadas, próximos passos e todos os itens equipados.</p>
+          </div>
+          <div class="export-actions">
+            <button id="copy-report-btn" type="button" class="btn btn-primary btn-lg">Copiar Relatório para o Antigravity</button>
+          </div>
+        </div>
+
+        <pre id="report-preview" class="report-preview"></pre>
+
+        <div class="backup-bar">
+          <div class="backup-left">
+            <button id="download-json-btn" type="button" class="btn btn-secondary">Baixar Backup (.json)</button>
+            <label class="btn btn-secondary file-btn">
+              Importar Backup (.json)
+              <input id="import-json-input" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+          <button id="reset-all-btn" type="button" class="btn btn-danger">Resetar tudo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GUIDE & AUDIO -->
+    <section id="tab-guide" class="tab-panel" role="tabpanel" hidden>
+      <section class="card audio-bar">
+        <div class="audio-info">
+          <h2>Guia Completo + Áudio</h2>
+          <p id="audio-status" class="muted">Clique em Ouvir Guia Completo ou escolha um capítulo abaixo.</p>
+        </div>
+        <div class="audio-controls">
+          <button id="audio-play-all" type="button" class="btn btn-primary">Ouvir Guia Completo</button>
+          <button id="audio-pause" type="button" class="btn btn-secondary" disabled>Pausar</button>
+          <button id="audio-stop" type="button" class="btn btn-ghost" disabled>Parar</button>
+          <label class="field speed-field">
+            <span>Velocidade</span>
+            <select id="audio-rate">
+              <option value="0.9">0.9x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <div id="guide-chapters" class="guide-chapters"></div>
+    </section>
+  </main>
+
+  <!-- MODAL DE EDIÇÃO MANUAL DE ITEM -->
+  <dialog id="gear-modal" class="modal">
+    <form id="gear-modal-form" method="dialog" class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-slot-title">Editar Equipamento</h3>
+        <button id="modal-close-btn" type="button" class="btn btn-ghost btn-sm" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <label class="field">
+            <span>Nome do Item</span>
+            <input id="modal-item-name" type="text" placeholder="Ex: Tempest Spire" required />
+          </label>
+          <label class="field">
+            <span>Raridade</span>
+            <select id="modal-item-rarity">
+              <option value="Normal">Normal</option>
+              <option value="Magic">Magic</option>
+              <option value="Rare" selected>Rare</option>
+              <option value="Unique">Unique</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Base do Item</span>
+            <input id="modal-item-base" type="text" placeholder="Ex: Crackling Quarterstaff" />
+          </label>
+          <label class="field">
+            <span>Resumo Rápido (DPS / Defesa)</span>
+            <input id="modal-item-summary" type="text" placeholder="Ex: 185 DPS · +12% Crit" />
+          </label>
+          <label class="field">
+            <span>Evasão (se armadura)</span>
+            <input id="modal-item-evasion" type="number" min="0" placeholder="0" />
+          </label>
+          <label class="field">
+            <span>Escudo de Energia (se armadura)</span>
+            <input id="modal-item-es" type="number" min="0" placeholder="0" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Modificadores (1 por linha)</span>
+          <textarea id="modal-item-mods" rows="6" placeholder="+65% increased Physical Damage&#10;Adds 14 to 28 Cold Damage&#10;+18% to Cold Resistance"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button id="modal-cancel-btn" type="button" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Equipamento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
